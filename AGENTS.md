@@ -11,39 +11,13 @@
 - **Astro 5** — статическая сборка и маршрутизация.
 - **TypeScript** — типизация компонентов и клиентского кода.
 - **Tailwind CSS** — стили и дизайн-система.
-- **Yandex Cloud Object Storage** — production-хостинг в bucket `xn--g1acsdbq.xn--p1ai`, деплой в корень bucket.
-
-## Маршрутизация и публикация
-
-- Production URL: `https://зиптоп.рф/` (разделы: `/`, `/scheme/`, `/ai/`, `/ecosystem/`, `/partner/`, `/master/`, `/contacts/`, `/crm/`).
-- Astro base path — `/`.
-- Сайт публикуется в корень `s3://xn--g1acsdbq.xn--p1ai/`; устаревшие объекты прежнего сайта (вне `dist/`) удалять только отдельной подтверждённой операцией.
-- `npm run build` и `npm run build:prod` — сборка с base `/`.
-- `npm run deploy:prod` — legacy-скрипт build и загрузки через Yandex Cloud CLI; вручную его не запускать.
+- **Beget VPS** — статический сайт в корне https://зиптоп.рф/. Каталог /каталог/ публикуется отдельно из market.
 
 ## CI/CD
 
-Workflow `.github/workflows/deploy.yml` запускается при push в `main` и вручную. Ему нужен GitHub secret `YC_SA_JSON_CREDENTIALS`: JSON-ключ service account с правом записи в указанный bucket. Никогда не коммитить ключи, токены, ID сессий или пароли.
+Проверить изменения через `npm run check` и `npm run build:prod`. Отправить в main с `git push --force-with-lease origin main`. Публикация только через GitHub Actions (.github/workflows/deploy.yml). После публикации проверить главную страницу и меню.
 
-Перед изменением pipeline убедитесь, что деплой идёт в корень bucket `xn--g1acsdbq.xn--p1ai` без префикса.
-
-### Обновление статических файлов
-
-1. Изменить страницы, компоненты, стили или файлы в `public/`. Все разделы сайта собираются из этого репозитория.
-2. Локально проверить изменения:
-
-   ```bash
-   npm run check
-   npm run build:prod
-   ```
-
-   Production build должен завершиться без ошибок и создать `dist/` со ссылками от корня сайта.
-
-3. Никогда не публиковать сайт вручную: не запускать `npm run deploy:prod`, Yandex Cloud CLI upload-команды или ручной запуск workflow. Публикация разрешена только через GitHub Actions после отправки коммита в `main`.
-4. Для отправки обновлений использовать `git push --force-with-lease origin main` (push-with-lease), а не обычный `git push`. Workflow **Deploy site** запускается автоматически, использует `YC_SA_JSON_CREDENTIALS` и ограниченный IAM-ролью `storage.uploader` аккаунт `zipstop-sa`.
-5. После завершения workflow открыть `https://зиптоп.рф/` и проверить нужные страницы. HTML не кешируется надолго, но ассеты в `_astro/` могут иметь immutable cache: после изменения они должны получать новые хешированные имена.
-
-Не удалять объекты в bucket без необходимости. Если нужно удалить устаревший файл (например, оставшийся от прежнего сайта), сначала подтвердить точный object key и выполнить отдельную безопасную операцию: текущий CI загружает новые или изменённые файлы, но не очищает bucket.
+Ключ BEGET_ZIPTOP_KEY разрешает только приём архива статического сайта на VPS через /opt/ziptop/receive site. Публичный ключ сервера закреплён в .github/beget_known_hosts. Не коммитить секреты.
 
 ## Backend: Yandex Cloud Functions
 

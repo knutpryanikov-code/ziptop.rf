@@ -25,12 +25,17 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build:prod
-      - name: Upload site to Yandex Object Storage
-        uses: yc-actions/yc-obj-storage-upload@v5
-        with:
-          yc-sa-json-credentials: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
-          bucket: xn--g1acsdbq.xn--p1ai
-          root: dist
-          include: '**/*'
-          skip-unchanged: true
-          fail-on-error: true
+      - name: Publish static pages to Beget
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_KEY: ${{ secrets.BEGET_ZIPTOP_KEY }}
+        run: |
+          set -eo pipefail
+          umask 077
+          key=$(mktemp)
+          trap 'unlink "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          unset DEPLOY_KEY
+          tar -C dist -czf - . | ssh -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=.github/beget_known_hosts \
+            zipdeploy@109.69.18.19

@@ -12,7 +12,7 @@
     "build:prod": "astro build",
     "check": "astro check",
     "preview": "astro preview",
-    "deploy:prod": "npm run build:prod && node scripts/deploy-yc.mjs",
+    "deploy:prod": "gh workflow run deploy.yml --ref main",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
