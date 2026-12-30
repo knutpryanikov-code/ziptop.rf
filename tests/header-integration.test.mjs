@@ -49,7 +49,7 @@ async function launchChrome(chromePath, port) {
 }
 
 const DIST_DIR = join(process.cwd(), 'dist');
-const LIVE_URL = process.env.LIVE_TEST_URL || 'https://xn--g1acsdbq.xn--p1ai';
+const LIVE_URL = process.env.LIVE_TEST_URL || 'https://zipinsk.ru';
 const GITHUB_STEP_SUMMARY = process.env.GITHUB_STEP_SUMMARY;
 
 function appendToSummary(markdown) {
@@ -122,7 +122,7 @@ test('2. Header navigation contains Russian routes without broken links', async 
     // /каталог/ is hosted under market prefix, so verify against market dist or live
     if (!exists && decoded === '/каталог/') {
       const marketDist = join(process.cwd(), '../market/dist/index.html');
-      const marketCache = join(process.cwd(), '../market/.build_cache/dist-prod-common/index.html');
+      const marketCache = join(process.cwd(), '../market/.build_cache/beget-sample/index.html');
       exists = existsSync(marketDist) || existsSync(marketCache);
       if (!exists) {
         // Fallback: check live URL if available
@@ -397,7 +397,7 @@ test('4. Search input does not cover logo, and Esc exits focus on both pages', a
   await new Promise((r) => sMarket.listen(4121, r));
 
   try {
-    await testSearch('http://127.0.0.1:4120/', 'Main Page (зиптоп.рф)');
+    await testSearch('http://127.0.0.1:4120/', 'Main Page (zipinsk.ru)');
     const marketUrl = existsSync(join(process.cwd(), '../market/dist/index.html'))
       ? 'http://127.0.0.1:4121/'
       : `${LIVE_URL}/каталог/`;

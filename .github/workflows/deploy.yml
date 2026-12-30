@@ -1,4 +1,4 @@
-name: Deploy site
+name: Deploy zipinsk.ru
 
 on:
   push:
@@ -15,7 +15,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production
+    environment:
+      name: production
+      url: https://zipinsk.ru
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,6 +26,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Read the published zipinsk.ru catalog from Beget
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_KEY: ${{ secrets.BEGET_ZIPTOP_KEY }}
+        run: |
+          set -eu
+          umask 077
+          key=$(mktemp)
+          trap 'unlink "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          unset DEPLOY_KEY
+          ssh -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=.github/beget_known_hosts \
+            zipdeploy@109.69.18.19 catalog-index > "$RUNNER_TEMP/catalog-search.json"
+          echo "MARKET_INDEX_PATH=$RUNNER_TEMP/catalog-search.json" >> "$GITHUB_ENV"
       - run: npm run build:prod
       - name: Publish static pages to Beget
         if: github.ref == 'refs/heads/main'

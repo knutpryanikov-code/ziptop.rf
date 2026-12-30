@@ -14,17 +14,24 @@ interface MarketProduct {
   delivery?: string;
 }
 
-const showcaseSkus = ['ZWO3104 -71601102', 'SWF-P10-DC68-30335E', 'PolkaBU', '700459bu', 'SKT2002EU/07-8607000172', 'ADP132AV/WP-339404013956', 'C6VM3(X)R-611108113', 'HB86E560/01-G67140092', '4055132304', 'A758889', 'A655794', '5332184900'];
-let products: MarketProduct[] = [];
+import { readFile } from 'node:fs/promises';
 
+const indexPath = process.env.MARKET_INDEX_PATH;
+let products: MarketProduct[] = [];
 try {
-  const response = await fetch('https://xn--g1acsdbq.xn--p1ai/каталог/catalog-search.json', { signal: AbortSignal.timeout(15_000) });
-  const payload = await response.json() as { products?: MarketProduct[] };
-  const available = payload.products ?? [];
-  const bySku = new Map(available.map((product) => [product.sku, product]));
-  const selected = showcaseSkus.map((sku) => bySku.get(sku)).filter((product): product is MarketProduct => Boolean(product));
-  products = [...selected, ...available.filter((product) => !selected.some((selectedProduct) => selectedProduct.sku === product.sku))].slice(0, 12);
+  const json = indexPath
+    ? await readFile(indexPath, 'utf8')
+    : await (await fetch('https://zipinsk.ru/каталог/catalog-search.json', {
+        signal: AbortSignal.timeout(15_000),
+      })).text();
+  const payload = JSON.parse(json) as { products: MarketProduct[] };
+  if (!Array.isArray(payload.products) || payload.products.length !== 10 ||
+      payload.products.some(item => !item.url.startsWith('/каталог/'))) {
+    throw new Error('Expected ten items with local catalog links');
+  }
+  products = payload.products;
 } catch (error) {
+  if (indexPath) throw error;
   console.warn('Unable to load the market showcase:', error);
 }
 

@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       test_url:
-        description: 'Target live base URL (default: https://xn--g1acsdbq.xn--p1ai)'
+        description: 'Target live base URL (default: https://zipinsk.ru)'
         required: false
-        default: 'https://xn--g1acsdbq.xn--p1ai'
+        default: 'https://zipinsk.ru'
   schedule:
     # Run daily at 04:00 UTC
     - cron: '0 4 * * *'
@@ -37,6 +37,6 @@ jobs:
 
       - name: Run visual and navigation tests
         env:
-          LIVE_TEST_URL: ${{ github.event.inputs.test_url || 'https://xn--g1acsdbq.xn--p1ai' }}
+          LIVE_TEST_URL: ${{ github.event.inputs.test_url || 'https://zipinsk.ru' }}
           CHROME_PATH: google-chrome
         run: npm test
